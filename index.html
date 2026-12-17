@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>생각 스파링 · 교사 화면</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- 로그인 -->
+<section id="login" class="hidden">
+  <main style="max-width:420px;margin-top:10vh">
+    <div class="card">
+      <h2>생각 스파링 · 교사 화면</h2>
+      <label for="pw">교사 비밀번호</label>
+      <input id="pw" type="password" autocomplete="current-password">
+      <div id="login-err" class="notice bad hidden"></div>
+      <button id="login-btn" style="margin-top:12px;width:100%">로그인</button>
+    </div>
+  </main>
+</section>
+
+<section id="app" class="hidden">
+  <header>
+    <h1>생각 스파링 · 교사</h1>
+    <span class="sel" id="sel-label">차시를 고르세요</span>
+    <span class="spacer"></span>
+    <button id="pause-btn" class="small danger">모든 AI 일시정지</button>
+    <button id="logout" class="small ghost">로그아웃</button>
+  </header>
+  <nav>
+    <button data-tab="sessions" class="on">차시</button>
+    <button data-tab="passages">오류 탐정 지문</button>
+    <button data-tab="dashboard">현황판</button>
+    <button data-tab="records">기록</button>
+    <button data-tab="manage">사용량·설정·삭제</button>
+  </nav>
+  <main>
+    <!-- 차시 -->
+    <div data-panel="sessions">
+      <div class="grid2">
+        <div>
+          <h2>차시 목록</h2>
+          <table><thead><tr><th>차시</th><th>코드</th><th>주제</th><th>상태</th><th></th></tr></thead><tbody id="session-rows"></tbody></table>
+        </div>
+        <div>
+          <div id="session-detail" class="card hidden"></div>
+          <div class="card">
+            <h2>새 차시 만들기</h2>
+            <p class="hint">만들면 '준비' 상태예요. 지문을 미리 만들고, 수업이 시작되면 '열기'를 누르세요.</p>
+            <form id="new-form"></form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 지문 -->
+    <div data-panel="passages" class="hidden">
+      <h2>오류 탐정 지문</h2>
+      <p class="hint">지문을 만들고 읽어 본 뒤 '이 지문으로 승인'을 누르면 학생에게 나갑니다. 문장과 정답 설명은 고쳐서 승인할 수 있어요.</p>
+      <div class="row"><button id="gen-btn">새 지문 만들기</button><span class="hint" id="gen-hint"></span></div>
+      <div id="passage-list"></div>
+    </div>
+
+    <!-- 현황판 -->
+    <div data-panel="dashboard" class="hidden">
+      <div class="row" style="justify-content:space-between"><h2>실시간 현황판</h2><span class="hint" id="dash-time"></span></div>
+      <div id="alerts"></div>
+      <div class="seats" id="seats"></div>
+    </div>
+
+    <!-- 기록 -->
+    <div data-panel="records" class="hidden">
+      <h2>기록 보기</h2>
+      <div class="row card">
+        <label style="margin:0">번호 <input id="f-seat" type="number" min="1" max="40" style="width:80px"></label>
+        <label style="margin:0">모드 <select id="f-mode" style="width:auto"><option value="">전체</option><option value="detective">오류 탐정</option><option value="agree">동의 실험</option><option value="sparring">생각 스파링</option></select></label>
+        <label style="margin:0;display:flex;gap:6px;align-items:center"><input id="f-flag" type="checkbox"> 경고만 보기</label>
+        <button id="f-go">보기</button>
+      </div>
+      <table><thead><tr><th style="width:60px">번호</th><th style="width:90px">모드</th><th style="width:70px">발화</th><th>내용</th><th style="width:110px">표시</th><th style="width:70px">시각</th></tr></thead><tbody id="record-rows"></tbody></table>
+    </div>
+
+    <!-- 관리 -->
+    <div data-panel="manage" class="hidden">
+      <div class="grid2">
+        <div>
+          <div class="card"><h2>사용량</h2><div id="usage"></div></div>
+          <div class="card">
+            <h2>설정</h2>
+            <label for="s-model">스파링 모드 모델</label>
+            <select id="s-model"><option value="">기본(Haiku 5.5)</option><option value="claude-sonnet-5-5">Sonnet 5.5 (약 20배 비쌈)</option></select>
+            <label for="s-date">자동 삭제 날짜 <span class="hint">이 날 새벽 3시에 모든 기록이 지워집니다(8차시 다음 주 권장)</span></label>
+            <input id="s-date" type="date">
+            <button id="s-save" style="margin-top:10px">설정 저장</button>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <h2>연구 활용 동의</h2>
+            <p class="hint">가정통신문 회신에서 동의한 번호를 체크하세요. CSV에는 체크한 번호의 기록만 들어갑니다.</p>
+            <div class="consent-grid" id="consents"></div>
+            <button id="export" class="secondary" style="margin-top:12px">동의한 번호 기록 CSV 내려받기</button>
+          </div>
+          <div class="card" style="border-color:var(--bad)">
+            <h2>전체 기록 삭제</h2>
+            <p class="hint">모든 차시, 대화, 답안, 스파링 기록, 동의 표시가 지워지고 되돌릴 수 없습니다. 삭제 기록만 남습니다.</p>
+            <label for="del-confirm">확인을 위해 <b>전체 삭제</b>라고 입력하세요</label>
+            <input id="del-confirm" type="text" autocomplete="off">
+            <button id="del-btn" class="danger" style="margin-top:10px">전체 기록 삭제</button>
+            <h3>삭제 기록</h3>
+            <div id="del-log" class="hint"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</section>
+<div class="toast" id="toast"></div>
+<script src="config.js"></script>
+<script src="teacher.js"></script>
+</body>
+</html>
