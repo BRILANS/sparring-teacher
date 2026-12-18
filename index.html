@@ -74,12 +74,12 @@
     <div data-panel="records" class="hidden">
       <h2>기록 보기</h2>
       <div class="row card">
-        <label style="margin:0">번호 <input id="f-seat" type="number" min="1" max="40" style="width:80px"></label>
+        <label style="margin:0">학번 <input id="f-seat" type="text" inputmode="numeric" maxlength="5" style="width:100px"></label>
         <label style="margin:0">모드 <select id="f-mode" style="width:auto"><option value="">전체</option><option value="detective">오류 탐정</option><option value="agree">동의 실험</option><option value="sparring">생각 스파링</option></select></label>
         <label style="margin:0;display:flex;gap:6px;align-items:center"><input id="f-flag" type="checkbox"> 경고만 보기</label>
         <button id="f-go">보기</button>
       </div>
-      <table><thead><tr><th style="width:60px">번호</th><th style="width:90px">모드</th><th style="width:70px">발화</th><th>내용</th><th style="width:110px">표시</th><th style="width:70px">시각</th></tr></thead><tbody id="record-rows"></tbody></table>
+      <table><thead><tr><th style="width:70px">학번</th><th style="width:90px">모드</th><th style="width:70px">발화</th><th>내용</th><th style="width:110px">표시</th><th style="width:70px">시각</th></tr></thead><tbody id="record-rows"></tbody></table>
     </div>
 
     <!-- 관리 -->
@@ -99,9 +99,9 @@
         <div>
           <div class="card">
             <h2>연구 활용 동의</h2>
-            <p class="hint">가정통신문 회신에서 동의한 번호를 체크하세요. CSV에는 체크한 번호의 기록만 들어갑니다.</p>
+            <p class="hint">가정통신문 회신에서 동의한 학번를 체크하세요. CSV에는 체크한 번호의 기록만 들어갑니다.</p>
             <div class="consent-grid" id="consents"></div>
-            <button id="export" class="secondary" style="margin-top:12px">동의한 번호 기록 CSV 내려받기</button>
+            <button id="export" class="secondary" style="margin-top:12px">동의한 학번 기록 CSV 내려받기</button>
           </div>
           <div class="card" style="border-color:var(--bad)">
             <h2>전체 기록 삭제</h2>
@@ -119,6 +119,6 @@
 </section>
 <div class="toast" id="toast"></div>
 <script src="config.js"></script>
-<script src="teacher.js?v=styles1"></script>
+<script src="teacher.js?v=entry5"></script>
 </body>
 </html>

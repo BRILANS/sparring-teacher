@@ -178,7 +178,7 @@ function renderDetail() {
   box.innerHTML = `
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">${s.lessonNo}차시</h2><span class="badge ${s.status}">${STATUS_NAME[s.status]}</span></div>
     <div class="bigcode">${s.code}</div>
-    <p class="hint" style="text-align:center;margin-top:0">학생은 링크에 접속해 이 코드와 출석번호를 입력합니다. ${endTxt}</p>
+    <p class="hint" style="text-align:center;margin-top:0">학생은 링크에 접속해 이 코드와 5자리 학번을 입력합니다. ${endTxt}</p>
     <div class="row" style="justify-content:center">
       ${s.status !== 'open'
         ? `<label style="margin:0;flex:0 0 auto">열어 둘 시간(분) <input id="open-min" type="number" value="100" min="10" max="180" style="width:80px"></label><button id="open-btn">열기</button>`
@@ -278,13 +278,13 @@ async function loadDashboard() {
             <div>${MODE_NAME[x.mode] || '대기'} · ${esc(x.stage || '')}</div>
             <div class="hint">AI ${x.requests}회 · ${x.lastAt ? hhmm(x.lastAt) : '-'}</div>
             ${st ? `<div class="hint">받아들임 ${st.accept} · 반박 ${st.rebut}${st.marked ? ` · AI 입장 바꿈 ${st.flips + st.partials}/${st.marked}` : ''}</div>` : ''}
-            <div class="row" style="margin-top:6px"><button class="small ghost" data-rec="${x.seat}">기록</button>${x.connected ? `<button class="small ghost" data-rel="${x.seat}">번호 풀기</button>` : '<span class="hint">풀림</span>'}</div>
+            <div class="row" style="margin-top:6px"><button class="small ghost" data-rec="${x.seat}">기록</button>${x.connected ? `<button class="small ghost" data-rel="${x.seat}">학번 풀기</button>` : '<span class="hint">풀림</span>'}</div>
           </div>`;
         }).join('')
       : '<div class="hint">아직 접속한 학생이 없습니다.</div>';
     document.querySelectorAll('[data-rel]').forEach((b) => (b.onclick = async () => {
-      if (!confirm(`${b.dataset.rel}번을 풀까요? 다른 기기에서 같은 번호로 다시 들어올 수 있게 됩니다.`)) return;
-      try { await api('/api/t/seat/release', { method: 'POST', body: { code: current, seat: Number(b.dataset.rel) } }); toast('번호를 풀었습니다.'); loadDashboard(); } catch (e) { toast(e.message); }
+      if (!confirm(`학번 ${b.dataset.rel}의 기기 연결을 풀까요? 다른 기기에서 같은 학번으로 다시 들어올 수 있게 됩니다.`)) return;
+      try { await api('/api/t/seat/release', { method: 'POST', body: { code: current, seat: b.dataset.rel } }); toast('학번을 풀었습니다.'); loadDashboard(); } catch (e) { toast(e.message); }
     }));
     document.querySelectorAll('[data-rec]').forEach((b) => (b.onclick = () => { $('#f-seat').value = b.dataset.rec; tab('records'); }));
   } catch (e) { toast(e.message); }
@@ -337,10 +337,10 @@ async function loadManage() {
     setPaused(s.paused);
     $('#del-log').innerHTML = s.deletionLog.map((d) => `${new Date(d.deleted_at).toLocaleString('ko-KR')} · ${d.how === 'auto' ? '자동' : '수동'} · ${esc(d.summary)}`).join('<br>') || '없음';
     const on = new Set(c.consents.filter((x) => x.research).map((x) => x.seat));
-    $('#consents').innerHTML = Array.from({ length: 30 }, (_, i) => i + 1)
-      .map((n) => `<label><input type="checkbox" data-consent="${n}" ${on.has(n) ? 'checked' : ''}>${n}번</label>`).join('');
+    $('#consents').innerHTML = c.consents.map(x => x.seat)
+      .map((n) => `<label><input type="checkbox" data-consent="${n}" ${on.has(n) ? 'checked' : ''}>${String(n).length === 5 ? n : `이전 ${n}번`}</label>`).join('') || '아직 입장한 학생이 없습니다.';
     document.querySelectorAll('[data-consent]').forEach((b) => (b.onchange = () =>
-      api('/api/t/consents', { method: 'POST', body: { seat: Number(b.dataset.consent), research: b.checked } }).catch((e) => toast(e.message))));
+      api('/api/t/consents', { method: 'POST', body: { seat: b.dataset.consent, research: b.checked } }).catch((e) => { b.checked = !b.checked; toast(e.message); })));
   } catch (e) { toast(e.message); }
 }
 $('#s-save').onclick = async () => {
