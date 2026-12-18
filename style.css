@@ -62,3 +62,10 @@ tr.sel td { background: var(--accent-soft); }
 .hidden { display: none !important; }
 .consent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; }
 .consent-grid label { display: flex; gap: 4px; align-items: center; font-weight: 400; margin: 0; border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; background: #fff; }
+
+.opponent { margin:16px 0; padding:6px 12px 12px; border:1px solid var(--line); border-radius:10px; min-width:0 }
+.opponent legend { font-weight:700; padding:0 5px }
+.opponent label { display:flex; gap:9px; align-items:flex-start; margin:4px 0; padding:9px; border:1px solid transparent; border-radius:8px; cursor:pointer }
+.opponent input { accent-color:var(--accent); margin-top:5px }
+.opponent label:has(:checked) { background:var(--accent-soft); border-color:var(--accent); color:var(--accent) }
+.opponent .hint { display:block; word-break:keep-all; overflow-wrap:anywhere }

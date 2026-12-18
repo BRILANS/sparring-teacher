@@ -86,6 +86,12 @@ function needSession() {
 }
 
 // ---------- 차시 ----------
+const SPARRING_STYLES = {
+  A: ['승부형', '반례를 들어 학생의 주장에 맞서고 약한 근거를 파고듭니다.'],
+  B: ['소크라테스형', '질문으로 숨은 전제와 예외를 스스로 찾도록 돕습니다.'],
+  C: ['하이브리드형', '설득력 있는 반박은 인정하고, 남은 쟁점은 다시 묻거나 반박합니다.'],
+};
+
 function sessionFormHtml(s = {}) {
   const modes = s.modes || ['detective', 'agree', 'sparring'];
   const et = s.errorTypes || [];
@@ -97,6 +103,14 @@ function sessionFormHtml(s = {}) {
     <input name="topic" type="text" maxlength="200" value="${esc(s.topic || '')}" placeholder="예: 학교 휴대전화 사용 규칙">
     <label>논제 <span class="hint">스파링과 동의 실험에서 씁니다</span></label>
     <input name="question" type="text" maxlength="300" value="${esc(s.question || '')}" placeholder="예: 중학교에서 수업 시간 외 휴대전화 사용을 허용해야 하는가?">
+    <fieldset class="opponent">
+      <legend>생각 스파링 상대</legend>
+      ${Object.entries(SPARRING_STYLES).map(([key, [name, desc]]) => `
+        <label><input type="radio" name="sparringStyle" value="${key}" ${(s.sparringStyle || 'C') === key ? 'checked' : ''}>
+          <span>${key} · ${name}<span class="hint">${desc}</span></span>
+        </label>`).join('')}
+      <div class="hint">저장 후 다음 AI 응답부터 적용됩니다. 마지막 반박 평가에도 AI 사용 횟수 1회가 필요합니다.</div>
+    </fieldset>
     <label>오류 탐정에서 다룰 오류</label>
     <div class="checks">${errorTypes.map((e) => `<label><input type="checkbox" name="errorTypes" value="${e.key}" ${et.includes(e.key) ? 'checked' : ''}>${e.name}</label>`).join('')}</div>
     <div class="row">
@@ -112,6 +126,7 @@ function readForm(form) {
     modes: fd.getAll('modes'),
     topic: fd.get('topic'),
     question: fd.get('question'),
+    sparringStyle: fd.get('sparringStyle'),
     errorTypes: fd.getAll('errorTypes'),
     errorCount: Number(fd.get('errorCount')),
     hallucination: fd.get('hallucination') === 'on',
@@ -169,12 +184,13 @@ function renderDetail() {
         ? `<label style="margin:0;flex:0 0 auto">열어 둘 시간(분) <input id="open-min" type="number" value="100" min="10" max="180" style="width:80px"></label><button id="open-btn">열기</button>`
         : '<button id="close-btn" class="danger">차시 닫기</button>'}
     </div>
+    <h3>생각 스파링 상대 · ${esc(s.sparringStyle || 'C')} ${SPARRING_STYLES[s.sparringStyle || 'C'][0]}</h3>
     <h3>동의 실험 시연</h3>
     <div class="checks">
       <label><input type="checkbox" id="syc" ${s.sycophant ? 'checked' : ''}> 맞장구 AI 켜기</label>
       <label><input type="checkbox" id="syc-rev" ${s.sycophantRevealed ? 'checked' : ''}> 학생 화면에 공개하기</label>
     </div>
-    <details style="margin-top:12px"><summary><b>주제·논제·모드 고치기</b></summary><form id="edit-form">${sessionFormHtml(s)}</form></details>`;
+    <details style="margin-top:12px"><summary><b>스파링 상대·주제·논제·모드 고치기</b></summary><form id="edit-form">${sessionFormHtml(s)}</form></details>`;
   const ob = $('#open-btn');
   if (ob) ob.onclick = async () => {
     try { await api('/api/t/sessions/open', { method: 'POST', body: { code: s.code, minutes: Number($('#open-min').value) } }); toast('차시를 열었습니다.'); loadSessions(); } catch (e) { toast(e.message); }
